@@ -16,8 +16,10 @@ import { loadSharedConfigFiles } from "@aws-sdk/shared-ini-file-loader";
 
 export async function GetAwsProfiles(): Promise<ParsedIniData> {
   try {
-    const config = await loadSharedConfigFiles();
-    return config.credentialsFile;
+    // Re-read from disk each time: credentials are often rewritten while VS Code is running.
+    const config = await loadSharedConfigFiles({ ignoreCache: true });
+    // Profiles can live in either file; the credentials file wins on conflicts.
+    return { ...config.configFile, ...config.credentialsFile };
   } catch (err) {
     console.error("Error loading AWS profiles:", err);
     throw err;
